@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelime Atölyesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, encouraging study companion that speaks to the learner by name
+   IDEA: a titanium pocket card case; every word is a card you take out and turn over
+   PICTURE: the live study card itself, large, with a stack of cards behind it on the home screen
+   COLOUR and TYPE: titanium greys with one turquoise accent; Figtree throughout
+   LAYOUT: one column up to 520px, every main action in the thumb zone at the bottom */
+body{--bg:#F3F4F5;--sf:#FFFFFF;--sf2:#E6E8EA;--ink:#1C1F22;--mut:#5F656C;--line:#D5D9DD;--ac:#0B7A7A;--acs:#DCF0EF;--on:#FFFFFF;--bad:#C9302C;--bads:#FBE7E6;color-scheme:light}
+body[data-mode=dark]{--bg:#1C1F22;--sf:#2A2E33;--sf2:#363B41;--ink:#ECEEF0;--mut:#A3AAB1;--line:#434950;--ac:#3CCFC4;--acs:#1F3B3A;--on:#0E1A1A;--bad:#FF7A72;--bads:#3E2523;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:16px 16px 0}
+.main{flex:1;display:flex;flex-direction:column;gap:14px;padding-bottom:18px}
+.foot{position:sticky;bottom:0;background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+.bar{display:flex;gap:10px;padding:10px 0 12px}
+h1{font-size:32px;line-height:1.08;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:20px;line-height:1.2;margin:0}
+p{margin:0}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--sf);border-radius:16px;padding:18px;border:1px solid var(--line)}
+.btn{flex:1;min-height:52px;border-radius:14px;border:0;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;background:var(--sf2);color:var(--ink);padding:0 16px}
+.btn.pri{background:var(--ac);color:var(--on)}
+.btn.again{background:var(--bads);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.link{background:none;border:0;color:var(--ac);font-family:inherit;font-size:16px;font-weight:600;min-height:44px;padding:0 4px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.rate{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;width:100%}
+.rate .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px}
+.rate small{font-weight:400;font-style:italic;font-size:13px;opacity:.85}
+.tr{font-style:italic}
+.word{font-size:clamp(34px,10vw,46px);font-weight:700;line-height:1.08;overflow-wrap:anywhere}
+.w2{font-size:24px;font-weight:700;line-height:1.15}
+.ipa{color:var(--mut);font-size:16px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--acs);color:var(--ink);white-space:nowrap}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.stk{display:flex;flex-direction:column;gap:10px}
+.study{min-height:46vh;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.q{font-size:15px;color:var(--mut);font-weight:600}
+.prompt{font-size:20px;line-height:1.4}
+.gap{display:inline-block;min-width:4.5em;border-bottom:2px solid var(--ac);color:transparent}
+.ex b{color:var(--ac)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{width:100%;text-align:left;min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font-family:inherit;font-size:17px;padding:12px 16px;cursor:pointer}
+.opt.ok{border-color:var(--ac);background:var(--acs)}.opt.no{border-color:var(--bad);background:var(--bads)}
+.opt:disabled{cursor:default}
+input[type=text],textarea,select{width:100%;font-family:inherit;font-size:17px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sf);color:var(--ink)}
+textarea{min-height:110px;font-size:14px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--ac);min-height:44px}
+.prog{height:6px;background:var(--sf2);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.top{display:flex;align-items:center;gap:12px}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 0 8px;border-top:1px solid var(--line)}
+.nav button{min-height:52px;border:0;background:none;color:var(--mut);font-family:inherit;font-size:12px;font-weight:600;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.nav button[aria-current]{color:var(--ac);background:var(--acs)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spk{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--sf);color:var(--ac);display:grid;place-items:center;cursor:pointer}
+.spk.big{width:84px;height:84px;margin:0 auto}.spk.big svg{width:36px;height:36px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.num{font-size:30px;font-weight:700;line-height:1.1;white-space:nowrap}
+.hero{position:relative;margin:10px 6px 4px;padding:22px}
+.hero::before,.hero::after{content:"";position:absolute;inset:0;border-radius:16px;border:1px solid var(--line);background:var(--sf2);z-index:-1}
+.hero::before{transform:rotate(-3deg) translate(-4px,6px)}.hero::after{transform:rotate(2deg) translate(5px,3px);background:var(--sf)}
+.heroin{position:relative;z-index:1}
+.hero .num{font-size:44px;color:var(--ac)}
+.split{display:flex;gap:26px;align-items:flex-end;margin-top:8px}
+.note{background:var(--acs);border-color:transparent}
+.fb{font-weight:700;font-size:17px}.fb.ok{color:var(--ac)}.fb.no{color:var(--bad)}
+.cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:130px;margin-top:10px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12px;color:var(--mut)}
+.col i{display:block;width:100%;max-width:28px;background:var(--ac);border-radius:6px 6px 2px 2px;min-height:3px}
+.lrow{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.row{display:block;width:100%;text-align:left;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);font-family:inherit;font-size:16px;cursor:pointer}
+.row .hd{align-items:center}
+.st{font-size:12px;color:var(--mut);white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.seg[style*="repeat(5"] button{font-size:14px;padding:0 2px}
+.seg button[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac)}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.danger{color:var(--bad)}
+.in{animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.in{animation:none}.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"><div class="main"><h1>Kelime Atölyesi</h1><p class="mut">Yükleniyor…</p></div></div>
+<script src="words.js"></script>
+<script>
+{
+const TOPICS=window.TOPICS||{},WORDS=window.WORDS||{};
+const W=[];Object.entries(WORDS).forEach(([t,list])=>list.forEach(a=>W.push({id:W.length,w:a[0],pos:a[1],ipa:a[2],tr:a[3],def:a[4],ex:a[5],extr:a[6],lvl:a[7],tkey:t,topic:(TOPICS[t]||[t])[0]})));
+if(!W.length){document.getElementById('app').innerHTML='<div class="main"><h1>Kelime Atölyesi</h1><p>Kelime listesi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.</p></div>';throw new Error('no words')}
+const LV=['A2','B1','B2','C1'];
+const DAY=864e5;
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const sod=(t=Date.now())=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const mins=s=>{const m=Math.round(s/60);return m<60?m+' dk':Math.floor(m/60)+' sa '+(m%60)+' dk'};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+
+// ---------- storage ----------
+const KEY='kelime-atolyesi-v1';
+const blankState=()=>({v:1,name:'',level:null,newPerDay:10,retention:.9,theme:'auto',rate:.9,cards:{},log:{},streak:{last:null,count:0},weekly:[],tests:[],quizLvl:null,quizN:50});
+let S=blankState(),canStore=true;
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(blankState(),JSON.parse(raw))}catch(e){canStore=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));canStore=true}catch(e){canStore=false}};
+const L=(k=dkey())=>S.log[k]||(S.log[k]={secs:0,ans:0,ok:0,nw:0});
+
+// ---------- theme ----------
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){let m=S.theme;if(m==='auto'){const r=document.documentElement.dataset.theme;m=(r==='dark'||r==='light')?r:(mq.matches?'dark':'light')}document.body.dataset.mode=m}
+if(mq.addEventListener)mq.addEventListener('change',applyTheme);
+const themeObs=new MutationObserver(applyTheme);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+// ---------- speech (Web Speech API, British voice first) ----------
+const synth=window.speechSynthesis;let voice=null;
+function pickVoice(){if(!synth)return;let vs=[];try{vs=synth.getVoices()}catch(e){}const had=!!voice;voice=vs.find(v=>/^en[-_]GB/i.test(v.lang))||vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;if(!had&&voice&&S.name&&view!=='study')render()}
+function say(t){if(!synth||!voice)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=S.rate;synth.speak(u)}catch(e){}}
+const I={
+spk:'<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+home:'<svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+list:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+chart:'<svg class="i" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>',
+quiz:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>',
+set:'<svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'};
+const spk=(t,big)=>voice?`<button class="spk${big?' big':''}" data-say="${esc(t)}" aria-label="Play pronunciation">${I.spk}</button>`:'';
+
+// ---------- FSRS (v5 default parameters) ----------
+const FW=[0.40255,1.18385,3.173,15.69105,7.1949,0.5345,1.4604,0.0046,1.54575,0.1192,1.01925,1.9395,0.11,0.29605,2.2698,0.2315,2.9898,0.51655,0.6621];
+const DEC=-0.5,FAC=19/81;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const D0=g=>clamp(FW[4]-Math.exp(FW[5]*(g-1))+1,1,10);
+const Rt=(t,s)=>Math.pow(1+FAC*t/s,DEC);
+const nextIvl=s=>clamp(Math.round(s/FAC*(Math.pow(S.retention,1/DEC)-1)),1,3650);
+function fsrs(c,g){ // g: 1 Again, 2 Hard, 3 Good ("Easy" button)
+  const now=Date.now();
+  if(!c.reps){c.s=FW[g-1];c.d=D0(g)}
+  else{
+    const t=Math.max(0,(now-c.last)/DAY);
+    if(t<0.5)c.s=c.s*Math.exp(FW[17]*(g-3+FW[18]));
+    else{const r=Rt(t,c.s);
+      if(g===1){c.s=Math.min(c.s,FW[11]*Math.pow(c.d,-FW[12])*(Math.pow(c.s+1,FW[13])-1)*Math.exp(FW[14]*(1-r)));c.lapses++}
+      else c.s=c.s*(1+Math.exp(FW[8])*(11-c.d)*Math.pow(c.s,-FW[9])*(Math.exp(FW[10]*(1-r))-1)*(g===2?FW[15]:1));}
+    c.d=clamp(FW[7]*D0(4)+(1-FW[7])*(c.d-FW[6]*(g-3)),1,10);
+  }
+  c.s=Math.max(0.1,c.s);c.reps++;if(g>1)c.ok++;else c.again++;c.last=now;
+  c.ivl=g===1?0:nextIvl(c.s);c.due=g===1?now:sod(now)+c.ivl*DAY;
+}
+const status=c=>!c?'new':(c.ok>=3&&c.ivl>=7?'learned':'learning');
+const ST={new:'Yeni',learning:'Öğreniliyor',learned:'Öğrenildi'};
+
+// ---------- planning ----------
+const levelOrder=()=>{const i=Math.max(0,LV.indexOf(S.level||'B1'));return LV.slice(i).concat(LV.slice(0,i).reverse())};
+function planToday(){
+  const end=sod()+DAY;
+  const due=W.filter(x=>{const c=S.cards[x.id];return c&&c.due<end}).sort((a,b)=>S.cards[a.id].due-S.cards[b.id].due);
+  let n=Math.max(0,S.newPerDay-L().nw);
+  if(due.length>40)n=Math.max(0,n-Math.ceil((due.length-40)/5));
+  const o=levelOrder();
+  const fresh=W.filter(x=>!S.cards[x.id]).sort((a,b)=>o.indexOf(a.lvl)-o.indexOf(b.lvl)||a.id-b.id).slice(0,n);
+  return{due,fresh};
+}
+function pick(c){
+  if(!c||!c.reps)return'card';
+  const k=c.ok,lis=voice?'listen':'type';
+  const pool=k<1?['mc']:k<2?['mc','def']:k<3?['def','fill']:k<4?['fill','type']:['type','fill','def',lis,lis];
+  return pool[Math.random()*pool.length|0];
+}
+function distract(x,n,key){
+  const rank=y=>(y.pos===x.pos?0:2)+(y.lvl===x.lvl?0:1);
+  const pool=shuffle(W.filter(y=>y.id!==x.id)).sort((a,b)=>rank(a)-rank(b));
+  const out=[];for(const y of pool){if(out.length>=n)break;if(y[key]!==x[key]&&!out.some(o=>o[key]===y[key]))out.push(y)}return out;
+}
+const blankEx=x=>esc(x.ex).replace(new RegExp('\\b'+x.w+'\\b','i'),'<span class="gap">_____</span>');
+const hl=x=>esc(x.ex).replace(new RegExp('\\b('+x.w+')\\b','i'),'<b>$1</b>');
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>1)return 2;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ').replace(/[’]/g,"'");
+
+// ---------- streak & time ----------
+function bumpStreak(){const t=dkey(),y=dkey(Date.now()-DAY);if(S.streak.last===t)return;S.streak.count=S.streak.last===y?S.streak.count+1:1;S.streak.last=t}
+const curStreak=()=>(S.streak.last===dkey()||S.streak.last===dkey(Date.now()-DAY))?S.streak.count:0;
+let lastAct=Date.now(),tick=0;
+['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{lastAct=Date.now()},{passive:true}));
+const clock=setInterval(()=>{if(!S.name)return;if(document.visibilityState==='visible'&&Date.now()-lastAct<12e4){L().secs++;if(++tick%10===0)save()}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+addEventListener('pagehide',save);
+const secsSince=days=>{let s=0;for(let i=0;i<days;i++){const l=S.log[dkey(Date.now()-i*DAY)];if(l)s+=l.secs}return s};
+
+// ---------- view state ----------
+let view=S.name?(S.level?'home':'testintro'):'welcome',ses=null,test=null,qz=null,ctx={lvl:'all',st:'all',tp:'all',q:'',open:-1,quitArm:false,resetArm:false,showBackup:false,msg:''};
+const nav=a=>`<nav class="nav">${[['home','Ana sayfa',I.home],['quizsetup','Test',I.quiz],['words','Kelimeler',I.list],['stats','İstatistik',I.chart],['settings','Ayarlar',I.set]].map(([k,t,ic])=>`<button data-go="${k}"${a===k?' aria-current="page"':''}>${ic}${t}</button>`).join('')}</nav>`;
+function paint(main,foot){app.innerHTML=`<div class="main in">${main}</div><div class="foot">${foot||''}</div>`;window.scrollTo(0,0)}
+const greet=()=>{const h=new Date().getHours();return h<12?'Günaydın,':h<18?'İyi günler,':'İyi akşamlar,'};
+
+function render(){
+  ({welcome,testintro,test:testView,testres,home,study,done,words,stats,settings,quizsetup,quiz,quizres}[view]||home)();
+}
+
+function welcome(){
+  paint(`<div style="margin-top:12vh" class="stk"><span class="tag" style="align-self:flex-start">A2 – C1</span><h1>Kelime Atölyesi</h1><p class="mut">Her gün 15 dakikada İngilizce kelime dağarcığını büyüt.</p></div>
+  <form id="nameForm" class="stk" style="margin-top:12px"><label class="f">Adın ne?<input type="text" id="nm" autocomplete="given-name" maxlength="30" required></label></form>`,
+  `<div class="bar"><button class="btn pri" type="submit" form="nameForm">Devam</button></div>`);
+}
+function testintro(){
+  paint(`<div style="margin-top:8vh" class="stk"><h1>Merhaba ${esc(S.name)}!</h1><p>Önce kısa bir seviye testi yapalım: <b>20 soru, 3–4 dakika</b>.</p><p class="mut">Bilmediğin kelimede tahmin etme, “I don't know” seçeneğine dokun. Böylece sana en uygun seviyeden başlarız.</p></div>`,
+  `<div class="bar" style="flex-direction:column"><button class="btn pri" data-act="testStart">Teste başla</button><button class="link" data-act="testSkip">Testi atla, seviyemi kendim seçeceğim</button></div>`);
+}
+function testView(){
+  const x=W[test.q[test.i]];
+  const opts=test.opts[test.i];
+  paint(`<div class="top"><div class="prog" style="flex:1"><i style="width:${pct(test.i,test.q.length)}%"></i></div><span class="mut small">${test.i+1}/${test.q.length}</span></div>
+  <div class="study"><p class="q">What does this word mean?</p><div class="word">${esc(x.w)}</div><p class="ipa">${esc(x.pos)} · ${esc(x.ipa)}</p></div>
+  <div class="opts">${opts.map(o=>`<button class="opt tr" data-topt="${o.id}">${esc(o.tr)}</button>`).join('')}<button class="opt" data-topt="-1">I don't know</button></div>`,'');
+}
+function testres(){
+  const lv=test?test.result:(S.level||'B1');
+  const sc=test&&test.score?`<div class="card stk">${LV.map(l=>`<div class="lrow"><span>${l}</span><div class="prog"><i style="width:${test.score[l]*20}%"></i></div><span>${test.score[l]}/5</span></div>`).join('')}</div>`:'';
+  paint(`<div class="stk" style="margin-top:6vh"><h1>${test&&test.score?'Önerilen seviye: '+lv:'Seviyeni seç'}</h1><p class="mut">Yeni kelimeler bu seviyeden başlayarak gelir. İstersen değiştirebilirsin.</p></div>${sc}
+  <label class="f">Başlangıç seviyesi<select id="lvSel">${LV.map(l=>`<option${l===lv?' selected':''}>${l}</option>`).join('')}</select></label>`,
+  `<div class="bar"><button class="btn pri" data-act="testDone">Başla</button></div>`);
+}
+
+function home(){
+  const p=planToday(),tot=p.due.length+p.fresh.length;
+  const learned=W.filter(x=>status(S.cards[x.id])==='learned').length;
+  const studied=W.filter(x=>S.cards[x.id]).length;
+  const lw=S.weekly[S.weekly.length-1];
+  const first=Object.keys(S.log).filter(k=>S.log[k].ans>0).sort()[0];
+  const weeklyDue=studied>=5&&first&&first<=dkey(Date.now()-6*DAY)&&(!lw||Date.now()-lw.t>6*DAY);
+  const est=Math.max(1,Math.round(p.due.length*0.35+p.fresh.length*0.9));
+  paint(`<div><p class="mut">${greet()}</p><h1>${esc(S.name)}</h1></div>
+  <div class="card hero"><div class="heroin"><p class="q">Bugünkü çalışman</p>
+   ${tot?`<div class="split"><div><div class="num">${p.due.length}</div><span class="mut">tekrar</span></div><div><div class="num">${p.fresh.length}</div><span class="mut">yeni kelime</span></div></div><p class="mut small" style="margin-top:10px">Tahmini süre: ~${est} dk</p>`
+   :`<h2 style="margin-top:8px">Bugünlük hepsi bu. Harika gidiyorsun!</h2><p class="mut small" style="margin-top:6px">Yeni tekrarların yarın hazır olacak.</p>`}</div></div>
+  <div class="grid2"><div class="card"><div class="num">${curStreak()}</div><span class="mut">gün seri</span></div><div class="card"><div class="num">${learned}<span class="mut" style="font-size:18px">/${W.length}</span></div><span class="mut">öğrenilen kelime</span></div></div>
+  ${weeklyDue?`<div class="card note stk"><h2>Haftalık değerlendirme zamanı</h2><p class="small">Bu hafta çalıştığın kelimelerden karışık bir test ve haftalık özet. Yaklaşık 30 dk.</p><button class="btn pri" data-act="weekly" style="flex:none">Değerlendirmeyi başlat</button></div>`:''}
+  ${canStore?'':`<div class="card note small">Bu tarayıcı verileri kaydetmiyor. İlerlemen sayfa kapanınca kaybolabilir.</div>`}
+  <div class="card stk"><h2>Kelime testi</h2><p class="small mut">Seviyene göre 50, 75 ya da 100 soruluk çoktan seçmeli test. Sonunda yanlışların örnek cümlelerle açıklanır.</p><button class="btn" data-go="quizsetup" style="flex:none">Teste git</button></div>
+  <p class="mut small">${Object.keys(TOPICS).length} konu · ${W.length} kelime</p>`,
+  (tot?`<div class="bar"><button class="btn pri" data-act="start">Başla · ${tot} kart</button></div>`:'')+nav('home'));
+}
+
+// ---------- study ----------
+function startSession(){const p=planToday();const q=[...p.due.map(x=>x.id),...p.fresh.map(x=>x.id)];if(!q.length)return;ses={q,total:q.length,done:0,ans:0,ok:0,t0:L().secs,weekly:false};nextCard()}
+function startWeekly(){
+  const since=Date.now()-7*DAY;
+  let ids=W.filter(x=>S.cards[x.id]&&S.cards[x.id].last>=since).map(x=>x.id);
+  if(ids.length<5)ids=W.filter(x=>S.cards[x.id]).map(x=>x.id);
+  const q=shuffle(ids).slice(0,25);
+  ses={q,total:q.length,done:0,ans:0,ok:0,t0:L().secs,weekly:true,wrong:[]};nextCard();
+}
+function nextCard(){
+  if(!ses.q.length)return finish();
+  const id=ses.q[0],x=W[id],c=S.cards[id];
+  const type=ses.weekly?['mc','def','fill','type',voice?'listen':'type'][Math.random()*5|0]:pick(c);
+  const cu={id,type,answered:false,correct:null,flipped:false,choice:null,typed:'',almost:false};
+  if(type==='mc')cu.opts=shuffle([x,...distract(x,3,'tr')]);
+  if(type==='def'||type==='fill')cu.opts=shuffle([x,...distract(x,3,'w')]);
+  ses.cur=cu;view='study';render();
+  if(type==='listen')setTimeout(()=>say(x.w),350);
+}
+const R3=`<div class="rate"><button class="btn again" data-rate="1">Again<small>Bilmiyorum</small></button><button class="btn" data-rate="2">Hard<small>Zor</small></button><button class="btn pri" data-rate="3">Easy<small>Kolay</small></button></div>`;
+const R2=`<div class="rate" style="--n:2"><button class="btn" data-rate="2">Hard<small>Zor</small></button><button class="btn pri" data-rate="3">Easy<small>Kolay</small></button></div>`;
+const info=(x,tr)=>`<div class="card stk in"><div class="hd"><div><div class="w2">${esc(x.w)}</div><div class="ipa">${esc(x.pos)} · ${esc(x.ipa)}</div></div>${spk(x.w)}</div>${tr?`<p class="tr">${esc(x.tr)}</p>`:''}<p>${esc(x.def)}</p><p class="ex">${hl(x)}</p>${tr?`<p class="tr mut">${esc(x.extr)}</p>`:''}</div>`;
+function study(){
+  const cu=ses.cur,x=W[cu.id];
+  const top=`<div class="top"><button class="link" data-act="quit">Exit</button><div class="prog" style="flex:1"><i style="width:${pct(ses.done,ses.total)}%"></i></div><span class="mut small">${ses.done}/${ses.total}</span></div>`;
+  let body='',foot='';
+  const after=()=>{
+    const fb=cu.correct?`<p class="fb ok">${cu.almost?'Almost! Correct spelling: '+esc(x.w):'Correct!'}</p>`:`<p class="fb no">Not quite. The answer is “${esc(x.w)}”.</p>`;
+    body+=fb+info(x,!cu.correct);
+    foot=ses.weekly?`<button class="btn pri" data-act="wnext">Next</button>`:(cu.correct?R2:`<button class="btn pri" data-rate="1">Continue</button>`);
+  };
+  const opts=(isTr)=>`<div class="opts">${cu.opts.map(o=>{let cl='';if(cu.answered){if(o.id===x.id)cl=' ok';else if(o.id===cu.choice)cl=' no'}return`<button class="opt${isTr?' tr':''}${cl}" data-opt="${o.id}"${cu.answered?' disabled':''}>${esc(isTr?o.tr:o.w)}</button>`}).join('')}</div>`;
+  switch(cu.type){
+    case'card':
+      body=`<div class="card study"><div class="hd"><span class="tag">${x.lvl} · ${esc(x.topic)}</span>${spk(x.w)}</div><div class="word">${esc(x.w)}</div><p class="ipa">${esc(x.pos)} · ${esc(x.ipa)}</p>
+      ${cu.flipped?`<p class="tr" style="font-size:20px">${esc(x.tr)}</p><p>${esc(x.def)}</p><p class="ex">${hl(x)}</p><p class="tr mut">${esc(x.extr)}</p>`:`<p class="mut small">New word</p>`}</div>`;
+      foot=cu.flipped?R3:`<button class="btn pri" data-act="flip">Show answer</button>`;break;
+    case'mc':
+      body=`<div class="study"><p class="q">What does this word mean?</p><div class="hd"><div><div class="word">${esc(x.w)}</div><p class="ipa">${esc(x.pos)} · ${esc(x.ipa)}</p></div>${spk(x.w)}</div></div>${opts(true)}`;
+      if(cu.answered)after();break;
+    case'def':
+      body=`<div class="study"><p class="q">Which word matches this definition?</p><p class="prompt">${esc(x.def)}</p><p class="mut small">${esc(x.pos)}</p></div>${opts(false)}`;
+      if(cu.answered)after();break;
+    case'fill':
+      body=`<div class="study"><p class="q">Complete the sentence.</p><p class="prompt">${blankEx(x)}</p></div>${opts(false)}`;
+      if(cu.answered)after();break;
+    case'type':case'listen':
+      body=cu.type==='type'?`<div class="study"><p class="q">Write the English word.</p><p class="prompt tr">${esc(x.tr)}</p><p class="mut small">${esc(x.pos)}</p></div>`
+        :`<div class="study"><p class="q">Listen and write the word.</p>${spk(x.w,true)}<p class="mut small" style="text-align:center">Tap to listen again</p></div>`;
+      body+=`<form id="typeForm"><input type="text" id="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Type here" value="${esc(cu.typed)}"${cu.answered?' disabled':''}></form>`;
+      if(cu.answered)after();else foot=`<button class="btn pri" type="submit" form="typeForm">Check</button>`;
+      break;
+  }
+  paint(top+body,`<div class="bar">${foot}</div>`);
+  const a=document.getElementById('ans');if(a&&!cu.answered)a.focus({preventScroll:true});
+}
+function answer(ok){const cu=ses.cur;cu.answered=true;cu.correct=ok;if(ses.weekly){ses.ans++;if(ok)ses.ok++;else ses.wrong.push(cu.id)}render()}
+function rateCur(g){
+  const id=ses.cur.id;let c=S.cards[id];
+  if(!c){c=S.cards[id]={s:0,d:0,reps:0,ok:0,again:0,lapses:0,last:0,ivl:0,due:0};L().nw++}
+  fsrs(c,g);L().ans++;if(g>1)L().ok++;ses.ans++;if(g>1)ses.ok++;
+  ses.q.shift();if(g===1)ses.q.splice(Math.min(3,ses.q.length),0,id);else ses.done++;
+  save();nextCard();
+}
+function finish(){
+  if(ses.weekly){S.weekly.push({t:Date.now(),score:pct(ses.ok,ses.ans)});if(S.weekly.length>52)S.weekly.shift()}
+  else bumpStreak();
+  ses.secs=Math.max(0,L().secs-ses.t0);save();view='done';render();
+}
+function done(){
+  if(ses.weekly){
+    const wk=secsSince(7),prev=(()=>{let s=0;for(let i=7;i<14;i++){const l=S.log[dkey(Date.now()-i*DAY)];if(l)s+=l.secs}return s})();
+    const wrong=[...new Set(ses.wrong)].map(i=>W[i]);
+    paint(`<div class="stk" style="margin-top:4vh"><p class="mut">Haftalık değerlendirme</p><h1>%${pct(ses.ok,ses.ans)} başarı, ${esc(S.name)}</h1></div>
+    <div class="grid2"><div class="card"><div class="num">${mins(wk)}</div><span class="mut">bu hafta</span></div><div class="card"><div class="num">${mins(prev)}</div><span class="mut">geçen hafta</span></div></div>
+    ${wrong.length?`<div class="card stk"><h2>Üzerinde durman gereken kelimeler</h2>${wrong.map(x=>`<div class="hd"><span><b>${esc(x.w)}</b> · <span class="mut">${esc(x.tr)}</span></span>${spk(x.w)}</div>`).join('')}</div>`:`<div class="card"><h2>Hiç yanlışın yok. Mükemmel!</h2></div>`}
+    <div class="card note stk"><p><b>Yedek almayı unutma.</b> İlerlemen yalnızca bu tarayıcıda duruyor.</p><button class="btn" data-go="settings" style="flex:none">Yedekleme ayarlarına git</button></div>`,
+    `<div class="bar"><button class="btn pri" data-go="home">Ana sayfaya dön</button></div>`);
+  }else{
+    paint(`<div class="stk" style="margin-top:8vh"><p class="mut">Günlük çalışma tamam</p><h1>Harika iş, ${esc(S.name)}!</h1><p class="mut">Serin: ${curStreak()} gün</p></div>
+    <div class="grid2"><div class="card"><div class="num">${ses.done}</div><span class="mut">kart</span></div><div class="card"><div class="num">%${pct(ses.ok,ses.ans)}</div><span class="mut">doğru</span></div><div class="card"><div class="num">${mins(ses.secs)}</div><span class="mut">süre</span></div><div class="card"><div class="num">${W.filter(x=>status(S.cards[x.id])==='learned').length}</div><span class="mut">öğrenilen kelime</span></div></div>`,
+    `<div class="bar"><button class="btn pri" data-go="home">Ana sayfaya dön</button></div>`);
+  }
+}
+
+// ---------- word test ----------
+const lvName=l=>l==='mix'?'Karışık':l;
+const quizPool=lv=>lv==='mix'?W:W.filter(x=>x.lvl===lv);
+function quizsetup(){
+  const lv=S.quizLvl||S.level||'B1',pool=quizPool(lv),n=Math.min(S.quizN,pool.length);
+  const last=S.tests.slice(-5).reverse();
+  paint(`<h1>Kelime testi</h1><p class="mut">Her soruda İngilizce kelimenin Türkçe karşılığını seç. Bilmiyorsan tahmin etme, “I don't know” seçeneğine dokun. Yanlışların testin sonunda örnek cümlelerle açıklanır.</p>
+  <div class="card stk"><span class="f">Seviye</span><div class="seg" style="grid-template-columns:repeat(5,minmax(0,1fr))">${[...LV,'mix'].map(l=>`<button data-qlvl="${l}" aria-pressed="${lv===l}">${lvName(l)}</button>`).join('')}</div>
+  <span class="f">Soru sayısı</span><div class="seg">${[50,75,100].map(k=>`<button data-qn="${k}" aria-pressed="${S.quizN===k}">${k}</button>`).join('')}</div>
+  <p class="small mut">${lv==='mix'?'Tüm seviyelerde':lv+' seviyesinde'} ${pool.length} kelime var. Tahmini süre: ~${Math.max(1,Math.round(n*7/60))} dk</p></div>
+  ${last.length?`<div class="card stk"><h2>Son testlerin</h2>${last.map(t=>`<div class="lrow" style="grid-template-columns:4.6em minmax(0,1fr) auto"><span>${lvName(t.lvl)}</span><div class="prog"><i style="width:${t.score}%"></i></div><span class="small">%${t.score} · ${esc(new Date(t.t).toLocaleDateString('tr-TR',{day:'numeric',month:'short'}))}</span></div>`).join('')}</div>`:''}`,
+  `<div class="bar"><button class="btn pri" data-act="quizStart">Testi başlat · ${n} soru</button></div>`+nav('quizsetup'));
+}
+function startQuiz(ids,lvl,retry){const q=shuffle(ids);qz={q,i:0,lvl,retry:!!retry,ans:[],t0:L().secs,added:false,opts:q.map(id=>shuffle([W[id],...distract(W[id],3,'tr')]))};ctx.quitArm=false;view='quiz';render()}
+function quiz(){
+  const x=W[qz.q[qz.i]],opts=qz.opts[qz.i];
+  paint(`<div class="top"><button class="link" data-act="quizQuit">Exit</button><div class="prog" style="flex:1"><i style="width:${pct(qz.i,qz.q.length)}%"></i></div><span class="mut small">${qz.i+1}/${qz.q.length}</span></div>
+  ${ctx.quitArm?`<div class="card note stk"><p>Finish the test now? Your answers so far will be scored.</p><p class="tr small">Testi şimdi bitirmek istiyor musun? Şu ana kadarki cevapların değerlendirilir.</p><div class="bar" style="padding:0"><button class="btn" data-act="quizResume">Continue</button><button class="btn pri" data-act="quizEnd">Finish</button></div></div>`:''}
+  <div class="study"><p class="q">What does this word mean?</p><div class="hd"><div><div class="word">${esc(x.w)}</div><p class="ipa">${esc(x.pos)} · ${esc(x.ipa)}</p></div>${spk(x.w)}</div></div>
+  <div class="opts">${opts.map(o=>`<button class="opt tr" data-qopt="${o.id}">${esc(o.tr)}</button>`).join('')}<button class="opt" data-qopt="-1">I don't know</button></div>`,'');
+}
+function endQuiz(){
+  if(!qz.ans.length){qz=null;view='quizsetup';render();return}
+  qz.ok=qz.ans.filter(a=>a.choice===a.id).length;qz.secs=Math.max(0,L().secs-qz.t0);
+  if(!qz.retry){S.tests.push({t:Date.now(),lvl:qz.lvl,n:qz.ans.length,ok:qz.ok,score:pct(qz.ok,qz.ans.length)});if(S.tests.length>100)S.tests.shift()}
+  save();view='quizres';render();
+}
+function quizres(){
+  const n=qz.ans.length,wrong=qz.ans.filter(a=>a.choice!==a.id),sc=pct(qz.ok,n);
+  const msg=sc>=90?'Mükemmel!':sc>=75?'Çok iyi!':sc>=50?'İyi gidiyorsun.':'Çalışmaya devam!';
+  paint(`<div class="stk" style="margin-top:3vh"><p class="mut">${qz.retry?'Yanlışların tekrarı':'Kelime testi'} · ${lvName(qz.lvl)}</p><h1>%${sc} · ${msg}</h1></div>
+  <div class="grid2"><div class="card"><div class="num">${qz.ok}/${n}</div><span class="mut">doğru</span></div><div class="card"><div class="num">${mins(qz.secs)}</div><span class="mut">süre</span></div></div>
+  ${wrong.length?`<h2 style="margin-top:6px">Yanlış cevapların (${wrong.length})</h2>`+wrong.map(a=>{const x=W[a.id];return`<div class="card stk"><div class="hd"><div><div class="w2">${esc(x.w)}</div><div class="ipa">${esc(x.pos)} · ${esc(x.ipa)} · ${x.lvl}</div></div>${spk(x.w)}</div><p class="tr" style="font-size:19px">${esc(x.tr)}</p><p class="small danger">Senin cevabın: ${a.choice<0?'Bilmiyorum':esc(W[a.choice].tr)}</p><p>${esc(x.def)}</p><p class="ex">${hl(x)}</p><p class="tr mut">${esc(x.extr)}</p></div>`}).join(''):`<div class="card"><h2>Hiç yanlışın yok. Tebrikler, ${esc(S.name)}!</h2></div>`}`,
+  `<div class="bar" style="flex-wrap:wrap">${wrong.length?`<button class="btn" data-act="quizRetry">Yanlışları tekrar test et</button><button class="btn" data-act="quizAdd"${qz.added?' disabled':''}>${qz.added?'Listene eklendi':'Çalışma listeme ekle'}</button>`:''}<button class="btn pri" data-act="quizFinish" style="flex-basis:100%">Bitir</button></div>`);
+}
+
+// ---------- words ----------
+function words(){
+  paint(`<h1>Kelimeler</h1>
+  <input type="text" id="wq" placeholder="Kelime ara (İngilizce veya Türkçe)" value="${esc(ctx.q)}" autocomplete="off">
+  <div class="grid2"><select id="wl" aria-label="Seviye"><option value="all">Tüm seviyeler</option>${LV.map(l=>`<option${ctx.lvl===l?' selected':''}>${l}</option>`).join('')}</select>
+  <select id="wt" aria-label="Konu" style="grid-column:1/-1"><option value="all">Tüm konular</option>${Object.entries(TOPICS).map(([k,v])=>`<option value="${k}"${ctx.tp===k?' selected':''}>${esc(v[0])}</option>`).join('')}</select>
+  <select id="ws" aria-label="Durum"><option value="all">Tüm durumlar</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}"${ctx.st===k?' selected':''}>${v}</option>`).join('')}</select></div>
+  <div id="wlist" class="stk"></div>`,nav('words'));
+  wordList();
+}
+function wordList(){
+  const q=ctx.q.trim().toLocaleLowerCase('tr');
+  const xs=W.filter(x=>(ctx.lvl==='all'||x.lvl===ctx.lvl)&&(ctx.tp==='all'||x.tkey===ctx.tp)&&(ctx.st==='all'||status(S.cards[x.id])===ctx.st)&&(!q||x.w.includes(q)||x.tr.toLocaleLowerCase('tr').includes(q)));
+  document.getElementById('wlist').innerHTML=xs.length?`<p class="mut small">${xs.length} kelime</p>`+xs.map(x=>`<div class="row" role="button" tabindex="0" data-row="${x.id}"><div class="hd"><div><b>${esc(x.w)}</b> <span class="mut small">${esc(x.ipa)}</span><div class="small">${esc(x.tr)}</div></div><div style="text-align:right"><span class="tag">${x.lvl}</span><div class="st">${esc(x.topic)}</div><div class="st">${ST[status(S.cards[x.id])]}</div></div></div>${ctx.open===x.id?`<div class="stk small" style="margin-top:10px"><p>${esc(x.def)}</p><p class="ex">${hl(x)}</p><p class="mut">${esc(x.extr)}</p>${spk(x.w)}</div>`:''}</div>`).join(''):`<div class="card mut">Bu filtreyle eşleşen kelime yok.</div>`;
+}
+
+// ---------- stats ----------
+function stats(){
+  const days=[...Array(7)].map((_,i)=>{const t=Date.now()-(6-i)*DAY;const l=S.log[dkey(t)]||{secs:0};return{d:new Date(t).toLocaleDateString('tr-TR',{weekday:'short'}),s:l.secs}});
+  const mx=Math.max(60,...days.map(d=>d.s));
+  let tot=0,ans=0,ok=0,ans7=0,ok7=0;for(const[k,l]of Object.entries(S.log)){tot+=l.secs;ans+=l.ans;ok+=l.ok}
+  for(let i=0;i<7;i++){const l=S.log[dkey(Date.now()-i*DAY)];if(l){ans7+=l.ans;ok7+=l.ok}}
+  const cnt={new:0,learning:0,learned:0};W.forEach(x=>cnt[status(S.cards[x.id])]++);
+  paint(`<h1>İstatistikler</h1>
+  <div class="grid2"><div class="card"><div class="num">${mins(L().secs)}</div><span class="mut">bugün</span></div><div class="card"><div class="num">${mins(secsSince(7))}</div><span class="mut">son 7 gün</span></div><div class="card"><div class="num">${mins(tot)}</div><span class="mut">toplam</span></div><div class="card"><div class="num">${curStreak()}</div><span class="mut">gün seri</span></div></div>
+  <div class="card"><h2>Günlük çalışma (dk)</h2><div class="cols">${days.map(d=>`<div class="col"><span>${Math.round(d.s/60)}</span><i style="height:${Math.round(d.s/mx*100)}%"></i><span>${esc(d.d)}</span></div>`).join('')}</div></div>
+  <div class="grid2"><div class="card"><div class="num">%${pct(ok7,ans7)}</div><span class="mut">başarı, son 7 gün</span></div><div class="card"><div class="num">%${pct(ok,ans)}</div><span class="mut">başarı, toplam</span></div></div>
+  ${S.tests.length?`<div class="card stk"><h2>Kelime testleri</h2><p class="small">${S.tests.length} test · ortalama %${Math.round(S.tests.reduce((a,t)=>a+t.score,0)/S.tests.length)} · en iyi %${Math.max(...S.tests.map(t=>t.score))}</p>${LV.map(l=>{const ts=S.tests.filter(t=>t.lvl===l);if(!ts.length)return'';const t=ts[ts.length-1];return`<div class="lrow"><span>${l}</span><div class="prog"><i style="width:${t.score}%"></i></div><span>son %${t.score}</span></div>`}).join('')}</div>`:''}
+  <div class="card stk"><h2>Kelime durumu</h2><p class="small">${cnt.learned} öğrenildi · ${cnt.learning} öğreniliyor · ${cnt.new} yeni</p>
+  ${LV.map(l=>{const xs=W.filter(x=>x.lvl===l),n=xs.filter(x=>status(S.cards[x.id])==='learned').length;return`<div class="lrow"><span>${l}</span><div class="prog"><i style="width:${pct(n,xs.length)}%"></i></div><span>${n}/${xs.length}</span></div>`}).join('')}</div>
+  <p class="mut small">Başarı oranı: “Again” dışındaki cevapların tüm cevaplara oranı. Süre yalnızca sayfa açıkken ve son 2 dakikada işlem yapıldıysa sayılır.</p>`,nav('stats'));
+}
+
+// ---------- settings ----------
+function settings(){
+  paint(`<h1>Ayarlar</h1>
+  <div class="card stk"><label class="f">Adın<input type="text" id="sName" value="${esc(S.name)}" maxlength="30"></label></div>
+  <div class="card stk"><label class="f">Günlük yeni kelime: <output id="npdO">${S.newPerDay}</output><input type="range" id="npd" min="5" max="20" step="1" value="${S.newPerDay}"></label>
+  <label class="f">Hedef hatırlama oranı<select id="ret">${[.85,.9,.95].map(r=>`<option value="${r}"${S.retention===r?' selected':''}>%${Math.round(r*100)}</option>`).join('')}</select></label>
+  <p class="mut small">Oran yükseldikçe tekrarlar sıklaşır.</p></div>
+  <div class="card stk"><span class="f">Tema</span><div class="seg">${[['auto','Otomatik'],['light','Aydınlık'],['dark','Karanlık']].map(([k,t])=>`<button data-theme-set="${k}" aria-pressed="${S.theme===k}">${t}</button>`).join('')}</div></div>
+  <div class="card stk"><label class="f">Ses hızı: <output id="rateO">${S.rate.toFixed(1)}</output><input type="range" id="rt" min="0.6" max="1.2" step="0.1" value="${S.rate}"></label>
+  ${voice?`<p class="small mut">Ses: ${esc(voice.name)} (${esc(voice.lang)})</p><button class="btn" data-say="Good morning, nice to meet you." style="flex:none">Sesi dene</button>`:`<p class="small">Bu cihazda İngilizce ses bulunamadı. Telaffuz düğmeleri ve dinleme alıştırması kapalı.</p>`}</div>
+  <div class="card stk"><h2>Yedekleme</h2><p class="small mut">İlerlemen yalnızca bu tarayıcıda duruyor. Yedeği kopyalayıp notlarına ya da e-postana yapıştırarak sakla.</p>
+  <button class="btn" data-act="copyBackup" style="flex:none">Yedeği kopyala</button>
+  ${ctx.showBackup?`<textarea id="bkOut" readonly>${esc(JSON.stringify(S))}</textarea>`:''}
+  <label class="f">Yedeği geri yükle<textarea id="bkIn" placeholder="Yedek metnini buraya yapıştır"></textarea></label>
+  <button class="btn" data-act="restore" style="flex:none">Geri yükle</button>
+  ${ctx.msg?`<p class="small" role="status">${esc(ctx.msg)}</p>`:''}</div>
+  <div class="card stk"><button class="btn" data-act="retest" style="flex:none">Seviye testini tekrarla</button>
+  ${ctx.resetArm?`<p class="small danger">Tüm ilerleme silinecek. Bu işlem geri alınamaz.</p><div class="bar" style="padding:0"><button class="btn" data-act="resetNo">Vazgeç</button><button class="btn again" data-act="resetYes">Evet, sil</button></div>`:`<button class="btn again" data-act="resetArm" style="flex:none">Tüm verileri sıfırla</button>`}</div>
+  <p class="mut small">Telaffuz: tarayıcının yerleşik sesi. Seviyeler yaklaşık CEFR seviyeleridir.</p>`,nav('settings'));
+}
+
+// ---------- events ----------
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-row]');if(!b)return;const d=b.dataset;
+  if(d.say!==undefined){say(d.say);return}
+  if(d.go){if(d.go!==view){ctx.msg='';ctx.resetArm=false;ctx.showBackup=false;ctx.quitArm=false}view=d.go;render();return}
+  if(d.rate){rateCur(+d.rate);return}
+  if(d.opt!==undefined&&!ses.cur.answered){ses.cur.choice=+d.opt;answer(+d.opt===ses.cur.id);return}
+  if(d.topt!==undefined){const x=W[test.q[test.i]];if(+d.topt===x.id)test.score[x.lvl]++;test.i++;if(test.i>=test.q.length){let r='C1';for(const l of LV)if(test.score[l]<4){r=l;break}test.result=r;view='testres'}render();return}
+  if(d.row!==undefined){ctx.open=ctx.open===+d.row?-1:+d.row;wordList();return}
+  if(d.qlvl){S.quizLvl=d.qlvl;save();render();return}
+  if(d.qn){S.quizN=+d.qn;save();render();return}
+  if(d.qopt!==undefined&&qz&&view==='quiz'){qz.ans.push({id:qz.q[qz.i],choice:+d.qopt});qz.i++;ctx.quitArm=false;if(qz.i>=qz.q.length)endQuiz();else render();return}
+  if(d.themeSet){S.theme=d.themeSet;save();applyTheme();render();return}
+  const act=d.act;
+  if(act==='start')startSession();
+  else if(act==='quizStart'){const lv=S.quizLvl||S.level||'B1';const pool=shuffle(quizPool(lv)).slice(0,S.quizN);startQuiz(pool.map(x=>x.id),lv,false)}
+  else if(act==='quizQuit'){ctx.quitArm=true;render()}
+  else if(act==='quizResume'){ctx.quitArm=false;render()}
+  else if(act==='quizEnd'){ctx.quitArm=false;endQuiz()}
+  else if(act==='quizRetry'){startQuiz([...new Set(qz.ans.filter(a=>a.choice!==a.id).map(a=>a.id))],qz.lvl,true)}
+  else if(act==='quizAdd'){const now=Date.now();qz.ans.filter(a=>a.choice!==a.id).forEach(a=>{const c=S.cards[a.id];if(c)c.due=Math.min(c.due,now);else S.cards[a.id]={s:0,d:0,reps:0,ok:0,again:0,lapses:0,last:0,ivl:0,due:now}});qz.added=true;save();b.disabled=true;b.textContent='Listene eklendi'}
+  else if(act==='quizFinish'){qz=null;view='quizsetup';render()}
+  else if(act==='weekly')startWeekly();
+  else if(act==='flip'){ses.cur.flipped=true;render()}
+  else if(act==='wnext'){ses.q.shift();ses.done++;nextCard()}
+  else if(act==='quit'){save();view='home';ses=null;render()}
+  else if(act==='testStart'){const q=[];LV.forEach(l=>shuffle(W.filter(x=>x.lvl===l)).slice(0,5).forEach(x=>q.push(x.id)));test={q,i:0,score:{A2:0,B1:0,B2:0,C1:0},opts:q.map(id=>shuffle([W[id],...distract(W[id],3,'tr')]))};view='test';render()}
+  else if(act==='testSkip'){test=null;view='testres';render()}
+  else if(act==='testDone'){S.level=document.getElementById('lvSel').value;save();test=null;view='home';render()}
+  else if(act==='retest'){view='testintro';render()}
+  else if(act==='copyBackup'){ctx.showBackup=true;const txt=JSON.stringify(S);Promise.resolve().then(()=>navigator.clipboard.writeText(txt)).then(()=>{ctx.msg='Yedek panoya kopyalandı. Güvenli bir yere yapıştır.';render()}).catch(()=>{ctx.msg='Otomatik kopyalanamadı. Aşağıdaki metni seçip kopyala.';render()})}
+  else if(act==='restore'){const v=document.getElementById('bkIn').value.trim();try{const o=JSON.parse(v);if(!o||typeof o!=='object'||!o.cards||!o.log)throw 0;S=Object.assign(blankState(),o);if(!Array.isArray(S.tests))S.tests=[];save();applyTheme();ctx.msg='Yedek geri yüklendi.'}catch(err){ctx.msg='Bu metin geçerli bir yedek değil.'}render()}
+  else if(act==='resetArm'){ctx.resetArm=true;render()}
+  else if(act==='resetNo'){ctx.resetArm=false;render()}
+  else if(act==='resetYes'){S=blankState();save();ctx.resetArm=false;view='welcome';applyTheme();render()}
+});
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.row!==undefined){e.preventDefault();e.target.click()}});
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='nameForm'){const v=document.getElementById('nm').value.trim();if(!v)return;S.name=v;save();view='testintro';render()}
+  if(e.target.id==='typeForm'){const cu=ses.cur;if(cu.answered)return;const v=norm(document.getElementById('ans').value);if(!v)return;cu.typed=v;const w=W[cu.id].w;const dist=v===w?0:lev(v,w);cu.almost=dist===1&&w.length>3;answer(dist===0||cu.almost)}
+});
+app.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='wq'){ctx.q=t.value;wordList()}
+  else if(t.id==='npd'){S.newPerDay=+t.value;document.getElementById('npdO').textContent=t.value;save()}
+  else if(t.id==='rt'){S.rate=+t.value;document.getElementById('rateO').textContent=(+t.value).toFixed(1);save()}
+});
+app.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='wl'){ctx.lvl=t.value;wordList()}
+  else if(t.id==='wt'){ctx.tp=t.value;wordList()}
+  else if(t.id==='ws'){ctx.st=t.value;wordList()}
+  else if(t.id==='ret'){S.retention=+t.value;save()}
+  else if(t.id==='sName'){const v=t.value.trim();if(v){S.name=v;save()}}
+});
+
+applyTheme();
+if(synth){pickVoice();try{synth.addEventListener('voiceschanged',pickVoice)}catch(e){synth.onvoiceschanged=pickVoice}}
+render();
+}
+</script>
+</body>
+</html>
