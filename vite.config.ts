@@ -1,11 +1,38 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { handleImages } from './api/images.ts';
 
-export default defineConfig({
+/**
+ * Yerel geliştirmede /api/images isteklerini Vercel fonksiyonunun aynısıyla karşılar.
+ * Anahtar .env dosyasından okunur (.env repoya girmez); yoksa fonksiyon "not_configured" döner.
+ */
+function localApi(apiKey: string | undefined): Plugin {
+  const middleware: Connect.NextHandleFunction = (req, res) => {
+    const request = new Request(new URL(req.url ?? '/', 'http://localhost'), { method: req.method });
+    handleImages(request, { apiKey, fetchImpl: fetch })
+      .then(async (response) => {
+        res.statusCode = response.status;
+        response.headers.forEach((value, key) => res.setHeader(key, value));
+        res.end(Buffer.from(await response.arrayBuffer()));
+      })
+      .catch(() => {
+        res.statusCode = 500;
+        res.end();
+      });
+  };
+  return {
+    name: 'local-api',
+    configureServer: (server) => void server.middlewares.use('/api/images', middleware),
+    configurePreviewServer: (server) => void server.middlewares.use('/api/images', middleware),
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
+    localApi(loadEnv(mode, process.cwd(), '').PEXELS_API_KEY || undefined),
     VitePWA({
       // Yeni sürüm sessizce beklemeye alınır; kullanıcı "Yenile" deyince geçilir
       // (çalışma oturumunun ortasında sayfa kendiliğinden yenilenmesin).
@@ -48,4 +75,4 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
   },
-});
+}));
