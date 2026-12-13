@@ -5,6 +5,8 @@ import { LEVELS } from '../data/types';
 import { TOPICS, WORDS, wordsByLevel } from '../data/words';
 import { estimateMinutes, planToday } from '../domain/scheduler';
 import { currentStreak } from '../domain/streak';
+import { addDays, dayKey } from '../domain/time';
+import { isWeeklyDue } from '../domain/weekly';
 import { strings } from '../i18n/strings';
 import type { TabId } from '../navigation';
 import { useApp } from '../state/AppProvider';
@@ -13,10 +15,12 @@ import { countLearned, getLog, resumableSession } from '../state/logic';
 interface Props {
   onStart: () => void;
   onResume: () => void;
+  onWeekly: () => void;
+  onUnknown: () => void;
   onTab: (tab: TabId) => void;
 }
 
-export function Home({ onStart, onResume, onTab }: Props) {
+export function Home({ onStart, onResume, onWeekly, onUnknown, onTab }: Props) {
   const t = strings.home;
   const { data, canStore } = useApp();
   const now = Date.now();
@@ -31,6 +35,13 @@ export function Home({ onStart, onResume, onTab }: Props) {
   });
   const total = plan.due.length + plan.fresh.length;
   const unknownCount = Object.keys(data.unknown).length;
+  const weeklyDue = isWeeklyDue({
+    cards: data.cards,
+    activeDays: Object.keys(data.log).filter((k) => (data.log[k]?.answers ?? 0) > 0),
+    lastWeeklyAt: data.weekly.at(-1)?.t ?? null,
+    now,
+    sixDaysAgoKey: dayKey(addDays(now, -6)),
+  });
 
   const action = resume ? (
     <button className="btn pri" onClick={onResume}>
@@ -117,8 +128,23 @@ export function Home({ onStart, onResume, onTab }: Props) {
             </div>
           );
         })}
-        {unknownCount > 0 && <p className="small mut">{t.unknown(unknownCount)}</p>}
       </div>
+
+      {unknownCount > 0 && (
+        <button className="btn" style={{ flex: 'none' }} onClick={onUnknown}>
+          {t.unknown(unknownCount)}
+        </button>
+      )}
+
+      {weeklyDue && !resume && (
+        <div className="card note stk">
+          <h2>{strings.weekly.homeTitle}</h2>
+          <p className="small">{strings.weekly.homeBody}</p>
+          <button className="btn pri" style={{ flex: 'none' }} onClick={onWeekly}>
+            {strings.weekly.homeStart}
+          </button>
+        </div>
+      )}
 
       {!canStore && <div className="card note small">{strings.storageWarning}</div>}
 

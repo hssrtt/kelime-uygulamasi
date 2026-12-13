@@ -1,8 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { openAppDB, requestPersistentStorage, type AppDatabase } from '../db/db';
+import { buildBackup, restoreBackup as restoreDB, type BackupFile } from '../db/backup';
 import {
+  addTest,
+  addWeekly,
+  applyUnknownUpdate,
   loadUserData,
   resetAll as resetDB,
+  saveCard,
   saveAnswer,
   saveLog,
   saveProfile,
@@ -10,10 +15,11 @@ import {
   saveStreak,
   type UserData,
 } from '../db/repository';
-import { defaultProfile, type Profile, type SavedSession } from '../db/schema';
+import { defaultProfile, type Profile, type SavedSession, type TestRecord } from '../db/schema';
+import type { UnknownUpdate } from '../domain/unknownWords';
 import { bumpStreak, emptyStreak } from '../domain/streak';
 import { dayKey } from '../domain/time';
-import { applyStudyAnswer, getLog, type StudyAnswer } from './logic';
+import { addToStudyList as addToList, applyStudyAnswer, applyUnknownAnswers, getLog, type StudyAnswer } from './logic';
 
 const emptyData = (): UserData => ({
   profile: defaultProfile(),
@@ -35,6 +41,14 @@ interface AppContextValue {
   setSession: (s: SavedSession | null) => void;
   completeDailySession: () => void;
   addActiveSeconds: (secs: number) => void;
+  /** Haftalık değerlendirme cevabı: FSRS'ye dokunmaz, yalnızca bilinmeyen kelimeleri günceller. */
+  recordWeeklyAnswer: (a: { wordId: string; correct: boolean; session: SavedSession | null }) => void;
+  completeWeeklySession: (score: number) => void;
+  /** Kelime testi bitti: cevaplar bilinmeyen kelimelere işlenir; record null ise (tekrar testi) kaydedilmez. */
+  recordQuiz: (answers: { wordId: string; correct: boolean }[], record: TestRecord | null) => void;
+  addToStudyList: (ids: string[]) => void;
+  exportBackup: () => BackupFile;
+  importBackup: (data: Parameters<typeof restoreDB>[1]) => Promise<void>;
   resetAll: () => Promise<void>;
   /** Yedek geri yüklendikten sonra veriyi yeniden okur. */
   reload: () => Promise<void>;
@@ -152,6 +166,61 @@ export function AppProvider({ children, openDB = openAppDB, loading }: Props) {
     return () => document.removeEventListener('visibilitychange', flush);
   }, [persist]);
 
+  const persistUnknown = useCallback(
+    (updates: UnknownUpdate[]) =>
+      persist(async (db) => {
+        for (const u of updates) await applyUnknownUpdate(db, u);
+      }),
+    [persist],
+  );
+
+  const recordWeeklyAnswer = useCallback(
+    (a: { wordId: string; correct: boolean; session: SavedSession | null }) => {
+      const { data, updates } = applyUnknownAnswers(dataRef.current, [a], Date.now());
+      setData(() => ({ ...data, session: a.session }));
+      persistUnknown(updates);
+      persist((db) => saveSession(db, a.session));
+    },
+    [setData, persist, persistUnknown],
+  );
+
+  const completeWeeklySession = useCallback(
+    (score: number) => {
+      const rec = { t: Date.now(), score };
+      setData((d) => ({ ...d, weekly: [...d.weekly, rec].slice(-52), session: null }));
+      persist(async (db) => {
+        await addWeekly(db, rec);
+        await saveSession(db, null);
+      });
+    },
+    [setData, persist],
+  );
+
+  const recordQuiz = useCallback(
+    (answers: { wordId: string; correct: boolean }[], record: TestRecord | null) => {
+      const { data, updates } = applyUnknownAnswers(dataRef.current, answers, Date.now());
+      setData(() => (record ? { ...data, tests: [...data.tests, record].slice(-100) } : data));
+      persistUnknown(updates);
+      if (record) persist((db) => addTest(db, record));
+    },
+    [setData, persist, persistUnknown],
+  );
+
+  const addToStudyList = useCallback(
+    (ids: string[]) => {
+      setData((d) => addToList(d, ids, Date.now()));
+      persist(async (db) => {
+        for (const id of ids) {
+          const c = dataRef.current.cards[id];
+          if (c) await saveCard(db, id, c);
+        }
+      });
+    },
+    [setData, persist],
+  );
+
+  const exportBackup = useCallback(() => buildBackup(dataRef.current), []);
+
   const resetAll = useCallback(async () => {
     if (dbRef.current) await resetDB(dbRef.current);
     setData(() => emptyData());
@@ -163,6 +232,15 @@ export function AppProvider({ children, openDB = openAppDB, loading }: Props) {
     setData(() => data);
   }, [setData]);
 
+  const importBackup = useCallback(
+    async (data: Parameters<typeof restoreDB>[1]) => {
+      if (!dbRef.current) throw new Error('Veritabanı yok');
+      await restoreDB(dbRef.current, data);
+      await reload();
+    },
+    [reload],
+  );
+
   const value = useMemo<AppContextValue>(
     () => ({
       data: state.data,
@@ -172,11 +250,20 @@ export function AppProvider({ children, openDB = openAppDB, loading }: Props) {
       setSession,
       completeDailySession,
       addActiveSeconds,
+      recordWeeklyAnswer,
+      completeWeeklySession,
+      recordQuiz,
+      addToStudyList,
+      exportBackup,
+      importBackup,
       resetAll,
       reload,
       db: state.db,
     }),
-    [state, updateProfile, recordStudyAnswer, setSession, completeDailySession, addActiveSeconds, resetAll, reload],
+    [
+      state, updateProfile, recordStudyAnswer, setSession, completeDailySession, addActiveSeconds, recordWeeklyAnswer,
+      completeWeeklySession, recordQuiz, addToStudyList, exportBackup, importBackup, resetAll, reload,
+    ],
   );
 
   if (!state.ready) return <>{loading}</>;

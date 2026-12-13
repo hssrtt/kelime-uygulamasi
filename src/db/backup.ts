@@ -25,9 +25,14 @@ export interface BackupFile {
 
 export class BackupError extends Error {}
 
-export async function createBackup(db: AppDatabase, now = Date.now()): Promise<BackupFile> {
-  const { session: _session, ...data } = await loadUserData(db);
+/** Bellekteki veriden yedek üretir (senkron: iOS'ta paylaşım menüsü dokunuşun içinde açılabilsin). */
+export function buildBackup(userData: UserData, now = Date.now()): BackupFile {
+  const { session: _session, ...data } = userData;
   return { app: BACKUP_APP, format: BACKUP_FORMAT, exportedAt: now, data };
+}
+
+export async function createBackup(db: AppDatabase, now = Date.now()): Promise<BackupFile> {
+  return buildBackup(await loadUserData(db), now);
 }
 
 export const backupFileName = (now = Date.now()) =>

@@ -4,7 +4,7 @@ import { ProgressBar } from '../../components/ProgressBar';
 import type { Word } from '../../data/types';
 import { WORDS, getWord } from '../../data/words';
 import { checkTyped } from '../../domain/answer';
-import { buildOptions, pickExercise, type ExerciseType } from '../../domain/exercises';
+import { buildOptions, pickExercise, pickWeeklyExercise, type ExerciseType } from '../../domain/exercises';
 import type { Outcome } from '../../domain/grading';
 import { advanceSession } from '../../domain/session';
 import type { SavedSession } from '../../db/schema';
@@ -32,10 +32,11 @@ function buildStep(session: SavedSession, cards: ReturnType<typeof useApp>['data
   const word = id ? getWord(id) : undefined;
   if (!word) return null;
   const card = cards[word.id];
-  const type = pickExercise(card, canListen) as Step['type'];
+  const weekly = session.kind === 'weekly';
+  const type = (weekly ? pickWeeklyExercise(canListen) : pickExercise(card, canListen)) as Step['type'];
   const options =
     type === 'mc' ? buildOptions(word, WORDS, 'tr') : type === 'def' || type === 'fill' ? buildOptions(word, WORDS, 'word') : [];
-  return { key: `${session.answered}:${word.id}`, word, type, intro: !card || !card.reps, options };
+  return { key: `${session.answered}:${word.id}`, word, type, intro: !weekly && (!card || !card.reps), options };
 }
 
 interface Props {
@@ -46,7 +47,8 @@ interface Props {
 
 export function Study({ initial, onExit, onFinish }: Props) {
   const t = strings.study;
-  const { data, recordStudyAnswer, completeDailySession } = useApp();
+  const { data, recordStudyAnswer, completeDailySession, recordWeeklyAnswer, completeWeeklySession } = useApp();
+  const weekly = initial.kind === 'weekly';
   const { canListen } = useSpeech();
   const [session, setSession] = useState(initial);
   const [introDone, setIntroDone] = useState(false);
@@ -61,13 +63,18 @@ export function Study({ initial, onExit, onFinish }: Props) {
   const answer = (outcome: Outcome, choice: string | null = null) => {
     if (!step || result) return;
     const correct = outcome !== 'wrong';
-    const q = advanceSession(session, correct);
+    // Haftalık değerlendirmede yanlış kelime yeniden sıraya girmez; listede gösterilir.
+    const q = weekly
+      ? { ...advanceSession(session, true), correct: session.correct + (correct ? 1 : 0) }
+      : advanceSession(session, correct);
     const next: SavedSession = {
       ...session,
       ...q,
       wrongIds: correct ? session.wrongIds : [...session.wrongIds, step.word.id],
     };
-    recordStudyAnswer({ wordId: step.word.id, outcome, session: next.queue.length ? next : null });
+    const saved = next.queue.length ? next : null;
+    if (weekly) recordWeeklyAnswer({ wordId: step.word.id, correct, session: saved });
+    else recordStudyAnswer({ wordId: step.word.id, outcome, session: saved });
     setResult({ outcome, choice });
     setPendingNext(next);
   };
@@ -79,8 +86,11 @@ export function Study({ initial, onExit, onFinish }: Props) {
     setPendingNext(null);
     setIntroDone(false);
     if (next.queue.length === 0) {
-      completeDailySession();
+      if (weekly) completeWeeklySession(next.answered ? Math.round((next.correct / next.answered) * 100) : 0);
+      else completeDailySession();
       onFinish({
+        kind: next.kind,
+        wrongIds: [...new Set(next.wrongIds)],
         cards: next.total,
         answered: next.answered,
         correct: next.correct,

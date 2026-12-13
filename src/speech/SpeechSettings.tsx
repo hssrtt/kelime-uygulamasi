@@ -22,9 +22,12 @@ export function SpeechSettings({ rate, voiceURI, onRateChange, onVoiceChange }: 
       ) : (
         <>
           <label className="f">
-            {t.rate}: <output>{rate.toFixed(1)}</output>
+            <span>
+              {t.rate}: <output>{rate.toFixed(1)}</output>
+            </span>
             <input
               type="range"
+              aria-label={t.rate}
               min={0.6}
               max={1.2}
               step={0.1}

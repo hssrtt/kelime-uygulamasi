@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Route } from '../navigation';
+import { parentOf, type Route } from '../navigation';
 
-const STUDY_MARK = { kelimeStudy: true };
+const MARK = { kelimeDeep: true };
+const isDeep = (r: Route) => parentOf(r) !== null;
 
 /**
- * Ekran durumu. Çalışma ekranına girerken tarayıcı geçmişine bir kayıt eklenir;
- * böylece Android'in geri tuşu uygulamayı kapatmak yerine ana sayfaya döner
- * (oturum kaydedildiği için kaldığı yerden devam edilebilir).
+ * Ekran durumu. Derin bir ekrana (çalışma, test, seviye testi, bilinmeyen kelimeler)
+ * girerken geçmişe bir kayıt eklenir; geri tuşu üst ekrana döndürür.
  */
 export function useRoute(initial: Route) {
   const [route, setRoute] = useState<Route>(initial);
@@ -20,7 +20,11 @@ export function useRoute(initial: Route) {
         ignorePop.current = false;
         return;
       }
-      if (routeRef.current.name === 'study') setRoute({ name: 'home' });
+      const parent = parentOf(routeRef.current);
+      if (parent) {
+        routeRef.current = parent;
+        setRoute(parent);
+      }
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -28,15 +32,16 @@ export function useRoute(initial: Route) {
 
   const navigate = useCallback((next: Route) => {
     const cur = routeRef.current;
-    if (next.name === 'study' && cur.name !== 'study') {
-      window.history.pushState(STUDY_MARK, '');
-    } else if (cur.name === 'study' && next.name !== 'study') {
-      const state = window.history.state as typeof STUDY_MARK | null;
-      if (state?.kelimeStudy) {
+    if (isDeep(next) && !isDeep(cur)) {
+      window.history.pushState(MARK, '');
+    } else if (isDeep(cur) && !isDeep(next)) {
+      const state = window.history.state as typeof MARK | null;
+      if (state?.kelimeDeep) {
         ignorePop.current = true;
         window.history.back();
       }
     }
+    routeRef.current = next;
     setRoute(next);
     window.scrollTo(0, 0);
   }, []);

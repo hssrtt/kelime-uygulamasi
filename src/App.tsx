@@ -1,29 +1,40 @@
 import { useCallback } from 'react';
-import { BottomNav } from './components/BottomNav';
-import { Screen } from './components/Screen';
 import { WORDS, getWord } from './data/words';
 import type { AppDatabase } from './db/db';
 import type { SavedSession } from './db/schema';
+import type { UserData } from './db/repository';
+import { buildQuiz, scoreQuiz, isRight } from './domain/quiz';
 import { planToday } from './domain/scheduler';
 import { dayKey } from './domain/time';
+import { weeklyWordIds } from './domain/weekly';
 import { useActivityTimer } from './hooks/useActivityTimer';
 import { useRoute } from './hooks/useRoute';
 import { useTheme } from './hooks/useTheme';
-import { strings } from './i18n/strings';
-import { isTab, type TabId } from './navigation';
+import type { TabId } from './navigation';
 import { Home } from './screens/Home';
 import { LoadingScreen } from './screens/LoadingScreen';
 import { Onboarding } from './screens/Onboarding';
-import { PlaceholderScreen } from './screens/PlaceholderScreen';
+import { Placement } from './screens/Placement';
+import { QuizQuestions } from './screens/quiz/QuizQuestions';
+import { QuizResult } from './screens/quiz/QuizResult';
+import { QuizSetup, quizPool } from './screens/quiz/QuizSetup';
 import { SessionDone } from './screens/SessionDone';
+import { Settings } from './screens/Settings';
+import { Stats } from './screens/Stats';
 import { Study } from './screens/study/Study';
+import { UnknownWords } from './screens/UnknownWords';
+import { WeeklyDone } from './screens/WeeklyDone';
+import { Words } from './screens/Words';
 import { SpeechProvider } from './speech/SpeechProvider';
-import { SpeechSettings } from './speech/SpeechSettings';
 import { AppProvider, useApp } from './state/AppProvider';
 import { getLog, resumableSession } from './state/logic';
 
-function newDailySession(data: ReturnType<typeof useApp>['data']): SavedSession | null {
-  const now = Date.now();
+function newSession(kind: SavedSession['kind'], queue: string[], now: number): SavedSession | null {
+  if (!queue.length) return null;
+  return { kind, queue, total: queue.length, done: 0, answered: 0, correct: 0, startedAt: now, day: dayKey(now), wrongIds: [] };
+}
+
+function dailyQueue(data: UserData, now: number): string[] {
   const plan = planToday({
     words: WORDS,
     cards: data.cards,
@@ -32,34 +43,31 @@ function newDailySession(data: ReturnType<typeof useApp>['data']): SavedSession 
     newStartedToday: getLog(data, now).newStarted,
     level: data.profile.level,
   });
-  const queue = [...plan.due, ...plan.fresh];
-  if (!queue.length) return null;
-  return { kind: 'daily', queue, total: queue.length, done: 0, answered: 0, correct: 0, startedAt: now, day: dayKey(now), wrongIds: [] };
+  return [...plan.due, ...plan.fresh];
 }
 
 function Main() {
-  const { data, updateProfile, setSession, addActiveSeconds } = useApp();
+  const { data, updateProfile, setSession, addActiveSeconds, recordQuiz } = useApp();
   const [route, navigate] = useRoute({ name: 'home' });
   const onboarded = data.profile.name !== '';
   useTheme(data.profile.theme);
   useActivityTimer(onboarded, addActiveSeconds);
 
-  const start = useCallback(() => {
-    const s = newDailySession(data);
-    if (!s) return;
-    setSession(s);
-    navigate({ name: 'study', session: s });
-  }, [data, setSession, navigate]);
+  const begin = useCallback(
+    (s: SavedSession | null) => {
+      if (!s) return;
+      setSession(s);
+      navigate({ name: 'study', session: s });
+    },
+    [setSession, navigate],
+  );
 
   const resume = useCallback(() => {
     const s = resumableSession(data, Date.now());
     if (!s) return;
     // Listeden kaldırılmış kelimeler varsa kuyruktan çıkarılır.
     const queue = s.queue.filter((id) => getWord(id));
-    if (!queue.length) {
-      setSession(null);
-      return;
-    }
+    if (!queue.length) return setSession(null);
     const session = queue.length === s.queue.length ? s : { ...s, queue };
     if (session !== s) setSession(session);
     navigate({ name: 'study', session });
@@ -68,36 +76,82 @@ function Main() {
   if (!onboarded) return <Onboarding onDone={(name) => updateProfile({ name, level: 'B1' })} />;
 
   const onTab = (tab: TabId) => navigate({ name: tab });
+  const home = () => navigate({ name: 'home' });
 
   switch (route.name) {
+    case 'home':
+      return (
+        <Home
+          onStart={() => begin(newSession('daily', dailyQueue(data, Date.now()), Date.now()))}
+          onResume={resume}
+          onWeekly={() => begin(newSession('weekly', weeklyWordIds(data.cards, Date.now()), Date.now()))}
+          onUnknown={() => navigate({ name: 'unknown' })}
+          onTab={onTab}
+        />
+      );
     case 'study':
       return (
         <Study
+          key={route.session.startedAt}
           initial={route.session}
-          onExit={() => navigate({ name: 'home' })}
+          onExit={home}
           onFinish={(summary) => navigate({ name: 'done', summary })}
         />
       );
     case 'done':
-      return <SessionDone summary={route.summary} onHome={() => navigate({ name: 'home' })} />;
-    case 'home':
-      return <Home onStart={start} onResume={resume} onTab={onTab} />;
-  }
-
-  if (!isTab(route)) return null;
-  return (
-    <Screen footer={<BottomNav active={route.name} onSelect={onTab} />}>
-      <PlaceholderScreen title={strings.screens[route.name].title} />
-      {route.name === 'settings' && (
-        <SpeechSettings
-          rate={data.profile.speechRate}
-          voiceURI={data.profile.voiceURI}
-          onRateChange={(speechRate) => updateProfile({ speechRate })}
-          onVoiceChange={(voiceURI) => updateProfile({ voiceURI })}
+      return route.summary.kind === 'weekly' ? (
+        <WeeklyDone summary={route.summary} onHome={home} onBackup={() => navigate({ name: 'settings' })} />
+      ) : (
+        <SessionDone summary={route.summary} onHome={home} />
+      );
+    case 'unknown':
+      return <UnknownWords onBack={home} />;
+    case 'quiz':
+      return (
+        <QuizSetup
+          onTab={onTab}
+          onStart={(level, count) =>
+            navigate({ name: 'quizRun', level, retry: false, wordIds: buildQuiz(quizPool(level), count, WORDS).map((q) => q.wordId) })
+          }
         />
-      )}
-    </Screen>
-  );
+      );
+    case 'quizRun': {
+      const { level, retry, wordIds } = route;
+      return (
+        <QuizQuestions
+          key={`${retry}-${wordIds.join()}`}
+          questions={buildQuiz(wordIds.map((id) => getWord(id)!), wordIds.length, WORDS)}
+          confirmQuit
+          onCancel={() => navigate({ name: 'quiz' })}
+          onEnd={(answers, secs) => {
+            if (!answers.length) return navigate({ name: 'quiz' });
+            const s = scoreQuiz(answers);
+            recordQuiz(
+              answers.map((a) => ({ wordId: a.wordId, correct: isRight(a) })),
+              retry ? null : { t: Date.now(), level, count: s.count, correct: s.correct, score: s.score },
+            );
+            navigate({ name: 'quizResult', result: { level, retry, answers, secs } });
+          }}
+        />
+      );
+    }
+    case 'quizResult':
+      return (
+        <QuizResult
+          result={route.result}
+          onRetry={(ids) => navigate({ name: 'quizRun', level: route.result.level, retry: true, wordIds: ids })}
+          onFinish={() => navigate({ name: 'quiz' })}
+        />
+      );
+    case 'placement':
+      return <Placement onClose={() => navigate({ name: 'settings' })} />;
+    case 'words':
+      return <Words onTab={onTab} />;
+    case 'stats':
+      return <Stats onTab={onTab} />;
+    case 'settings':
+      return <Settings onTab={onTab} onPlacement={() => navigate({ name: 'placement' })} onAfterReset={home} />;
+  }
 }
 
 function WithSpeech() {

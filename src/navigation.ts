@@ -1,9 +1,32 @@
-import type { SavedSession } from './db/schema';
+import type { QuizLevel, SavedSession } from './db/schema';
+import type { QuizOutcome } from './screens/quiz/QuizResult';
 import type { SessionSummary } from './screens/SessionDone';
 
 export type TabId = 'home' | 'quiz' | 'words' | 'stats' | 'settings';
 
-export type Route = { name: TabId } | { name: 'study'; session: SavedSession } | { name: 'done'; summary: SessionSummary };
+export type Route =
+  | { name: TabId }
+  | { name: 'study'; session: SavedSession }
+  | { name: 'done'; summary: SessionSummary }
+  | { name: 'quizRun'; level: QuizLevel; wordIds: string[]; retry: boolean }
+  | { name: 'quizResult'; result: QuizOutcome }
+  | { name: 'placement' }
+  | { name: 'unknown' };
 
-export const isTab = (r: Route): r is { name: TabId } =>
-  r.name === 'home' || r.name === 'quiz' || r.name === 'words' || r.name === 'stats' || r.name === 'settings';
+/**
+ * "Derin" ekranlar tarayıcı geçmişine eklenir; Android geri tuşu bunlardan
+ * üst ekrana döner (uygulamayı kapatmaz).
+ */
+export function parentOf(r: Route): Route | null {
+  switch (r.name) {
+    case 'study':
+    case 'unknown':
+      return { name: 'home' };
+    case 'quizRun':
+      return { name: 'quiz' };
+    case 'placement':
+      return { name: 'settings' };
+    default:
+      return null;
+  }
+}

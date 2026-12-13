@@ -6,6 +6,8 @@ import { useApp } from '../state/AppProvider';
 import { countLearned } from '../state/logic';
 
 export interface SessionSummary {
+  kind: 'daily' | 'weekly';
+  wrongIds: string[];
   cards: number;
   answered: number;
   correct: number;
