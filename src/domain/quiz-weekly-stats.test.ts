@@ -22,7 +22,8 @@ describe('kelime testi', () => {
   });
 
   it('havuz küçükse havuz kadar soru', () => {
-    expect(buildQuiz(wordsByLevel('C1'), 100, WORDS, seededRng(2))).toHaveLength(wordsByLevel('C1').length);
+    const small = wordsByLevel('C1').slice(0, 30);
+    expect(buildQuiz(small, 100, WORDS, seededRng(2))).toHaveLength(30);
   });
 
   it('puanlama; "I don\'t know" yanlış sayılır', () => {
