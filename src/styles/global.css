@@ -82,3 +82,5 @@ label.f{display:flex;flex-direction:column;gap:6px;font-weight:600}
 input[type=search]{width:100%;font-family:inherit;font-size:17px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sf);color:var(--ink)}
 .update-banner{position:fixed;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));z-index:20;width:calc(100% - 24px);max-width:496px;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:14px;background:var(--sf);border:1px solid var(--line);box-shadow:0 6px 24px rgb(0 0 0 / .15)}
 .update-banner span{flex:1;font-weight:600}
+.wp-canvas{display:block;height:clamp(240px,calc(100dvh - 450px),640px);width:auto;max-width:100%;margin:0 auto;border-radius:22px;background:#1C1F22;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.wp-empty{text-align:center;padding:28px 18px}

@@ -7,7 +7,7 @@ import { SpeakButton } from '../speech/SpeakButton';
 import { useApp } from '../state/AppProvider';
 
 /** Bilinmeyen kelimeler listesi (duvar kağıdı özelliği de bu listeyi kullanacak). */
-export function UnknownWords({ onBack }: { onBack: () => void }) {
+export function UnknownWords({ onBack, onWallpaper }: { onBack: () => void; onWallpaper: () => void }) {
   const t = strings.unknown;
   const { data } = useApp();
   const list = rankUnknown(Object.values(data.unknown)).flatMap((u) => {
@@ -22,6 +22,11 @@ export function UnknownWords({ onBack }: { onBack: () => void }) {
           <button className="btn" onClick={onBack}>
             {t.back}
           </button>
+          {list.length > 0 && (
+            <button className="btn pri" onClick={onWallpaper}>
+              {t.wallpaper}
+            </button>
+          )}
         </div>
       }
     >

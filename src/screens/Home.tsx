@@ -18,10 +18,11 @@ interface Props {
   onResume: () => void;
   onWeekly: () => void;
   onUnknown: () => void;
+  onWallpaper: () => void;
   onTab: (tab: TabId) => void;
 }
 
-export function Home({ onStart, onResume, onWeekly, onUnknown, onTab }: Props) {
+export function Home({ onStart, onResume, onWeekly, onUnknown, onWallpaper, onTab }: Props) {
   const t = strings.home;
   const { data, canStore } = useApp();
   const now = Date.now();
@@ -131,11 +132,16 @@ export function Home({ onStart, onResume, onWeekly, onUnknown, onTab }: Props) {
         })}
       </div>
 
-      {unknownCount > 0 && (
-        <button className="btn" style={{ flex: 'none' }} onClick={onUnknown}>
-          {t.unknown(unknownCount)}
+      <div className="bar" style={{ padding: 0 }}>
+        {unknownCount > 0 && (
+          <button className="btn" onClick={onUnknown}>
+            {t.unknown(unknownCount)}
+          </button>
+        )}
+        <button className="btn" onClick={onWallpaper}>
+          {t.wallpaper}
         </button>
-      )}
+      </div>
 
       {weeklyDue && !resume && (
         <div className="card note stk">

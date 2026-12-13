@@ -22,6 +22,7 @@ import { SessionDone } from './screens/SessionDone';
 import { Settings } from './screens/Settings';
 import { Stats } from './screens/Stats';
 import { Study } from './screens/study/Study';
+import { Wallpaper } from './screens/Wallpaper';
 import { UnknownWords } from './screens/UnknownWords';
 import { WeeklyDone } from './screens/WeeklyDone';
 import { Words } from './screens/Words';
@@ -86,6 +87,7 @@ function Main() {
           onResume={resume}
           onWeekly={() => begin(newSession('weekly', weeklyWordIds(data.cards, Date.now()), Date.now()))}
           onUnknown={() => navigate({ name: 'unknown' })}
+          onWallpaper={() => navigate({ name: 'wallpaper', from: 'home' })}
           onTab={onTab}
         />
       );
@@ -105,7 +107,9 @@ function Main() {
         <SessionDone summary={route.summary} onHome={home} />
       );
     case 'unknown':
-      return <UnknownWords onBack={home} />;
+      return <UnknownWords onBack={home} onWallpaper={() => navigate({ name: 'wallpaper', from: 'unknown' })} />;
+    case 'wallpaper':
+      return <Wallpaper onBack={() => navigate({ name: route.from })} />;
     case 'quiz':
       return (
         <QuizSetup

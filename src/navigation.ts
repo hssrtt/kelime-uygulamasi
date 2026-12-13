@@ -11,7 +11,8 @@ export type Route =
   | { name: 'quizRun'; level: QuizLevel; wordIds: string[]; retry: boolean }
   | { name: 'quizResult'; result: QuizOutcome }
   | { name: 'placement' }
-  | { name: 'unknown' };
+  | { name: 'unknown' }
+  | { name: 'wallpaper'; from: 'home' | 'unknown' };
 
 /**
  * "Derin" ekranlar tarayıcı geçmişine eklenir; Android geri tuşu bunlardan
@@ -26,6 +27,8 @@ export function parentOf(r: Route): Route | null {
       return { name: 'quiz' };
     case 'placement':
       return { name: 'settings' };
+    case 'wallpaper':
+      return { name: r.from };
     default:
       return null;
   }
