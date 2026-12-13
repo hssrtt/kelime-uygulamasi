@@ -3,6 +3,12 @@ import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { handleImages } from './api/images.ts';
+import vercel from './vercel.json' with { type: 'json' };
+
+/** Yayındaki güvenlik başlıkları (CSP vb.) yerel önizlemede de uygulanır: sorunlar yayından önce görülür. */
+const siteHeaders = Object.fromEntries(
+  (vercel.headers.find((h) => h.source === '/(.*)')?.headers ?? []).map((h) => [h.key, h.value]),
+);
 
 /**
  * Yerel geliştirmede /api/images isteklerini Vercel fonksiyonunun aynısıyla karşılar.
@@ -30,6 +36,7 @@ function localApi(apiKey: string | undefined): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
+  preview: { headers: siteHeaders },
   plugins: [
     react(),
     localApi(loadEnv(mode, process.cwd(), '').PEXELS_API_KEY || undefined),

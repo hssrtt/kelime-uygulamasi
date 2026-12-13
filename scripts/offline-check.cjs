@@ -16,7 +16,7 @@ const withTimeout = (p, ms, what) =>
   Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`Zaman aşımı: ${what}`)), ms))]);
 
 async function main() {
-  const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+  const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
   try {
     for (let i = 0; i < 50; i++) {
       try {
@@ -80,7 +80,7 @@ async function main() {
     await browser.close();
     console.log('Çevrimdışı kabul testi geçti.');
   } finally {
-    server.kill();
+    process.kill(-server.pid); // npx ve altındaki vite süreci birlikte kapanır
   }
 }
 
