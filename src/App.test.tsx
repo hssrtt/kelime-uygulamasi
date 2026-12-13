@@ -39,6 +39,7 @@ function answerCorrectly() {
   const w = getWord(findWordIdOnScreen(wordEl?.textContent ?? ''))!;
   const opts = document.querySelectorAll<HTMLButtonElement>('.opt');
   const right = [...opts].find((b) => b.textContent === w.tr || b.textContent === w.word);
+  expect(opts).toHaveLength(5); // 4 seçenek + "I don't know"
   fireEvent.click(right!);
 }
 
@@ -81,12 +82,9 @@ describe('uygulama akışı', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText('1/10')).toBeInTheDocument();
 
-    // İkinci kelimeyi yanlış cevapla → bilinmeyen kelimelere girer
+    // İkinci kelimede "I don't know" → yanlış sayılır, bilinmeyen kelimelere girer
     fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
-    const wrong = [...document.querySelectorAll<HTMLButtonElement>('.opt')].find(
-      (b) => b.textContent !== getWord(findWordIdOnScreen(document.querySelector('.word')!.textContent!))!.tr,
-    )!;
-    fireEvent.click(wrong);
+    fireEvent.click(screen.getByRole('button', { name: "I don't know" }));
     expect(screen.getByRole('status')).toHaveTextContent('Not quite');
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 

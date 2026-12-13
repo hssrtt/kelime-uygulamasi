@@ -5,6 +5,9 @@ import { SpeakButton } from '../../speech/SpeakButton';
 
 export type ChoiceKind = 'mc' | 'def' | 'fill';
 
+/** "I don't know" seçimini temsil eden kimlik (yanlış sayılır, tahmin yapılmaz). */
+export const DONT_KNOW = '__dont_know__';
+
 interface Props {
   kind: ChoiceKind;
   word: Word;
@@ -70,6 +73,14 @@ export function ChoiceExercise({ kind, word, options, choice, onChoose }: Props)
             </button>
           );
         })}
+        <button
+          type="button"
+          className={`opt${answered && choice === DONT_KNOW ? ' no' : ''}`}
+          disabled={answered}
+          onClick={() => onChoose(DONT_KNOW)}
+        >
+          {t.dontKnow}
+        </button>
       </div>
     </>
   );
