@@ -74,8 +74,11 @@ try {
   execSync('npx vitest run src/data --reporter=dot', { stdio: 'pipe' });
 } catch (e) {
   for (const f of Object.values(files)) writeFileSync(dataUrl(f), original[f]!);
-  const out = String((e as { stdout?: Buffer }).stdout ?? '');
-  console.error('Doğrulama başarısız, değişiklik geri alındı:\n' + out.split('\n').filter((l) => /^\s*\+\s+"/.test(l)).join('\n'));
+  const err = e as { stdout?: Buffer; stderr?: Buffer };
+  const out = String(err.stdout ?? '') + String(err.stderr ?? '');
+  const lines = out.split('\n');
+  const flagged = lines.filter((l) => /^\s*\+\s+"/.test(l));
+  console.error('Doğrulama başarısız, değişiklik geri alındı:\n' + (flagged.length ? flagged : lines.slice(-60)).join('\n'));
   process.exit(1);
 }
 console.log(`Eklendi (${topic}): B1 +${added.B1} · B2 +${added.B2} · C1 +${added.C1}`);
