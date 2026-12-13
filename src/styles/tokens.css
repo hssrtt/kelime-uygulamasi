@@ -1,0 +1,35 @@
+/* Prototipteki palet, birebir. Değiştirmeyin (feedback 1.1). */
+:root {
+  --bg: #F3F4F5;
+  --sf: #FFFFFF;
+  --sf2: #E6E8EA;
+  --ink: #1C1F22;
+  --mut: #5F656C;
+  --line: #D5D9DD;
+  --ac: #0B7A7A;
+  --acs: #DCF0EF;
+  --on: #FFFFFF;
+  --bad: #C9302C;
+  --bads: #FBE7E6;
+  --radius: 16px;
+  --radius-btn: 14px;
+  --content-max: 520px;
+  --tap-min: 44px;
+  --font: Figtree, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+:root[data-mode='dark'] {
+  --bg: #1C1F22;
+  --sf: #2A2E33;
+  --sf2: #363B41;
+  --ink: #ECEEF0;
+  --mut: #A3AAB1;
+  --line: #434950;
+  --ac: #3CCFC4;
+  --acs: #1F3B3A;
+  --on: #0E1A1A;
+  --bad: #FF7A72;
+  --bads: #3E2523;
+  color-scheme: dark;
+}

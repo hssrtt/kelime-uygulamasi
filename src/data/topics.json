@@ -1,0 +1,52 @@
+[
+ {
+  "id": "work",
+  "tr": "İş ve ofis",
+  "en": "Work & office"
+ },
+ {
+  "id": "daily",
+  "tr": "Günlük hayat",
+  "en": "Daily life"
+ },
+ {
+  "id": "travel",
+  "tr": "Seyahat",
+  "en": "Travel"
+ },
+ {
+  "id": "food",
+  "tr": "Yemek ve mutfak",
+  "en": "Food & cooking"
+ },
+ {
+  "id": "health",
+  "tr": "Sağlık ve vücut",
+  "en": "Health & body"
+ },
+ {
+  "id": "money",
+  "tr": "Alışveriş ve para",
+  "en": "Shopping & money"
+ },
+ {
+  "id": "home",
+  "tr": "Ev ve yaşam alanı",
+  "en": "Home & living"
+ },
+ {
+  "id": "edu",
+  "tr": "Eğitim ve öğrenme",
+  "en": "Education & learning"
+ },
+ {
+  "id": "tech",
+  "tr": "Teknoloji ve medya",
+  "en": "Technology & media"
+ },
+ {
+  "id": "feel",
+  "tr": "Duygular ve ilişkiler",
+  "en": "Feelings & relationships"
+ }
+]
