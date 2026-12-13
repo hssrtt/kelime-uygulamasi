@@ -78,7 +78,39 @@ export interface SavedSession {
   wrongIds: string[];
 }
 
-export interface WordImage {
+/** İndirilip cihaza kaydedilmiş kelime fotoğrafı (çevrimdışı da kullanılır). */
+export interface SavedPhoto {
+  /** Pexels fotoğraf kimliği. */
+  id: number;
+  blob: Blob;
+  avgColor: string;
+  photographer: string;
+  photographerUrl: string;
+  source: 'pexels';
+  /** Fotoğrafın kaynak sayfası (atıf bağlantısı). */
+  sourceUrl: string;
+}
+
+/** Duvar kağıdı tasarımı: fotoğraflı ya da kelimeyi örnek cümlede gösteren sade tasarım. */
+export type VisualMode = 'photo' | 'text';
+
+/** Arama sonuçları içindeki konum; "Başka görsel" kaldığı yerden devam eder. */
+export interface SearchCursor {
+  page: number;
+  index: number;
+}
+
+/** Bir kelimenin duvar kağıdı tercihi ve (varsa) seçilmiş fotoğrafı. */
+export interface WordVisual {
+  wordId: string;
+  mode: VisualMode;
+  photo: SavedPhoto | null;
+  cursor: SearchCursor;
+  savedAt: number;
+}
+
+/** 11. adımdan önce planlanan ilk biçim; böyle bir kayıt okunursa WordVisual'a çevrilir. */
+export interface LegacyWordImage {
   wordId: string;
   blob: Blob;
   photographer: string;
@@ -96,7 +128,7 @@ export interface AppDB extends DBSchema {
   tests: { key: number; value: TestRecord };
   weekly: { key: number; value: WeeklyRecord };
   session: { key: 'current'; value: SavedSession };
-  images: { key: string; value: WordImage };
+  images: { key: string; value: WordVisual };
 }
 
 export const STORES = ['meta', 'cards', 'dailyLog', 'unknownWords', 'tests', 'weekly', 'session', 'images'] as const;
