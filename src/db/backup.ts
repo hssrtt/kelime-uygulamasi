@@ -69,6 +69,7 @@ function toProfile(x: Obj): Profile {
     voiceURI: typeof x.voiceURI === 'string' ? x.voiceURI : null,
     quizLevel: toQuizLevel(x.quizLevel),
     quizCount: x.quizCount === 75 || x.quizCount === 100 ? x.quizCount : 50,
+    installHintDismissed: x.installHintDismissed === true,
   };
 }
 

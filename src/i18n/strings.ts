@@ -202,6 +202,16 @@ export const strings = {
     resetYes: 'Evet, sil',
     footer: 'Telaffuz: telefonun yerleşik sesi. Seviyeler yaklaşık CEFR seviyeleridir.',
   },
+  pwa: {
+    updateReady: 'Yeni sürüm hazır.',
+    reload: 'Yenile',
+    later: 'Sonra',
+    installTitle: 'Uygulamayı ana ekrana ekle',
+    installAndroid: 'Tek dokunuşla ana ekrana ekle; internet olmadan da açılır.',
+    installButton: 'Ana ekrana ekle',
+    installIos: 'Safari’de alttaki Paylaş düğmesine (kare ve yukarı ok) dokun, sonra “Ana Ekrana Ekle”yi seç. Böylece uygulama internet olmadan da açılır ve verilerin daha güvende olur.',
+    dismiss: 'Gösterme',
+  },
   common: {
     comingSoon: 'Bu ekran yapım aşamasında.',
     close: 'Kapat',

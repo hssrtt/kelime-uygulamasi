@@ -24,6 +24,8 @@ export interface Profile {
   voiceURI: string | null;
   quizLevel: QuizLevel | null;
   quizCount: 50 | 75 | 100;
+  /** "Ana ekrana ekle" ipucu kapatıldı mı. */
+  installHintDismissed: boolean;
 }
 
 export const defaultProfile = (): Profile => ({
@@ -36,6 +38,7 @@ export const defaultProfile = (): Profile => ({
   voiceURI: null,
   quizLevel: null,
   quizCount: 50,
+  installHintDismissed: false,
 });
 
 export interface DailyLog {

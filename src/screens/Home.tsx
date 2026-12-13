@@ -9,6 +9,7 @@ import { addDays, dayKey } from '../domain/time';
 import { isWeeklyDue } from '../domain/weekly';
 import { strings } from '../i18n/strings';
 import type { TabId } from '../navigation';
+import { InstallHint } from '../pwa/InstallHint';
 import { useApp } from '../state/AppProvider';
 import { countLearned, getLog, resumableSession } from '../state/logic';
 
@@ -147,6 +148,8 @@ export function Home({ onStart, onResume, onWeekly, onUnknown, onTab }: Props) {
       )}
 
       {!canStore && <div className="card note small">{strings.storageWarning}</div>}
+
+      <InstallHint />
 
       <div className="card stk">
         <h2>{t.quizTitle}</h2>

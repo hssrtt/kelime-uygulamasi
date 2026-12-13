@@ -7,6 +7,10 @@ import '@fontsource/figtree/700.css';
 import './styles/tokens.css';
 import './styles/global.css';
 import { App } from './App';
+import { listenForInstallPrompt } from './pwa/installPrompt';
+import { UpdateBanner } from './pwa/UpdateBanner';
+
+listenForInstallPrompt();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root bulunamadı');
@@ -14,5 +18,6 @@ if (!root) throw new Error('#root bulunamadı');
 createRoot(root).render(
   <StrictMode>
     <App />
+    <UpdateBanner />
   </StrictMode>,
 );

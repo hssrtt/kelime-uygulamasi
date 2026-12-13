@@ -194,3 +194,35 @@ describe('geri tuşu', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: /Devam et/ })).toBeInTheDocument());
   });
 });
+
+describe('ana ekrana ekle ipucu', () => {
+  it('iPhone’da Safari talimatı gösterilir, "Gösterme" ile kalıcı olarak kapanır', async () => {
+    const ua = Object.getOwnPropertyDescriptor(Navigator.prototype, 'userAgent')!;
+    Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', configurable: true });
+    try {
+      const db = uniqueDbName();
+      await seed(db);
+      const app = mountApp(db);
+      expect(await screen.findByText('Uygulamayı ana ekrana ekle')).toBeInTheDocument();
+      expect(screen.getByText(/Ana Ekrana Ekle/)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Gösterme' }));
+      expect(screen.queryByText('Uygulamayı ana ekrana ekle')).toBeNull();
+      await new Promise((r) => setTimeout(r, 50));
+      app.unmount();
+      mountApp(db);
+      await screen.findByRole('heading', { name: 'Hasret' });
+      expect(screen.queryByText('Uygulamayı ana ekrana ekle')).toBeNull();
+    } finally {
+      Object.defineProperty(navigator, 'userAgent', ua);
+      delete (navigator as unknown as Record<string, unknown>).userAgent;
+    }
+  });
+
+  it('masaüstü tarayıcıda (yükleme isteği yokken) gösterilmez', async () => {
+    const db = uniqueDbName();
+    await seed(db);
+    mountApp(db);
+    await screen.findByRole('heading', { name: 'Hasret' });
+    expect(screen.queryByText('Uygulamayı ana ekrana ekle')).toBeNull();
+  });
+});

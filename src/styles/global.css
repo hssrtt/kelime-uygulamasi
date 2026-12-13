@@ -80,3 +80,5 @@ label.f{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .row-head{all:unset;display:block;width:100%;cursor:pointer;min-height:var(--tap-min)}
 .row-head:focus-visible{outline:3px solid var(--ac);outline-offset:4px;border-radius:8px}
 input[type=search]{width:100%;font-family:inherit;font-size:17px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sf);color:var(--ink)}
+.update-banner{position:fixed;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));z-index:20;width:calc(100% - 24px);max-width:496px;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:14px;background:var(--sf);border:1px solid var(--line);box-shadow:0 6px 24px rgb(0 0 0 / .15)}
+.update-banner span{flex:1;font-weight:600}
