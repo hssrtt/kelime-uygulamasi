@@ -56,3 +56,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .sheet ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 label.f{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .sheet:focus{outline:none}.sheet-foot{position:sticky;bottom:calc(-12px - env(safe-area-inset-bottom));background:var(--sf);margin-top:auto}
+.hero{position:relative;margin:10px 6px 4px;padding:22px;isolation:isolate}
+.hero::before,.hero::after{content:"";position:absolute;inset:0;border-radius:16px;border:1px solid var(--line);background:var(--sf2);z-index:-1}
+.hero::before{transform:rotate(-3deg) translate(-4px,6px)}.hero::after{transform:rotate(2deg) translate(5px,3px);background:var(--sf)}
+.heroin{position:relative;z-index:1}
+.hero .num{font-size:44px;color:var(--ac)}
+.split{display:flex;gap:26px;align-items:flex-end;margin-top:8px}
+.lrow{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.fb{font-weight:700;font-size:17px}.fb.ok{color:var(--ac)}.fb.no{color:var(--bad)}
+.top .prog{flex:1}
+.study.compact{min-height:0;gap:6px}
