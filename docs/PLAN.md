@@ -1,6 +1,6 @@
 # Uygulama planı (onaylandı)
 
-React + Vite + TypeScript ile çevrimdışı çalışan PWA. Veri IndexedDB'de. Ayrıntılı gerekçeler için sohbet kaydına bakın; burada kararlar ve sıra tutulur.
+React + Vite + TypeScript ile çevrimdışı çalışan PWA. Veri IndexedDB'de. Burada kararlar ve iş sırası tutulur. Çalışma kuralları kökteki `CLAUDE.md` dosyasındadır.
 
 ## Alınan kararlar
 
