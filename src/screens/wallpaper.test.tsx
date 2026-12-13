@@ -100,3 +100,21 @@ describe('duvar kağıdı', () => {
     expect(screen.getByRole('heading', { name: 'Bilinmeyen kelimeler' })).toBeInTheDocument();
   });
 });
+
+describe('duvar kağıdı rehberi', () => {
+  it('iPhone’da önce Kestirmeler adımları, sonra Android gösterilir', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)');
+    const db = uniqueDbName();
+    await seedUnknown(db, [verb.id]);
+    mountApp(db);
+    fireEvent.click(await screen.findByRole('button', { name: 'Duvar kağıdı yap' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kilit ekranına nasıl koyarım?' }));
+    const dialog = screen.getByRole('dialog', { name: 'Duvar kağıdı nasıl ayarlanır?' });
+    const headings = [...dialog.querySelectorAll('h2')].map((h) => h.textContent);
+    expect(headings).toEqual(['iPhone (Kestirmeler)', 'Android']);
+    expect(dialog.textContent).toContain('“Kelimeyi duvar kağıdı yap”');
+    expect(dialog.textContent).toContain('Kelime Atölyesi');
+    fireEvent.click(screen.getByRole('button', { name: 'Kapat' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});

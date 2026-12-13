@@ -9,6 +9,7 @@ import { useApp } from '../state/AppProvider';
 import { saveFile } from '../utils/saveFile';
 import { effectiveMode } from '../wallpaper/content';
 import { useWordVisual } from '../wallpaper/useWordVisual';
+import { WallpaperGuideSheet } from '../wallpaper/WallpaperGuideSheet';
 import { WallpaperPreview } from '../wallpaper/WallpaperPreview';
 
 const t = strings.wallpaper;
@@ -23,6 +24,7 @@ export function Wallpaper({ onBack }: { onBack: () => void }) {
   const { visual, busy, notice, setMode, another } = useWordVisual(db, word);
   const [file, setFile] = useState<File | null>(null);
   const [saved, setSaved] = useState(false);
+  const [guide, setGuide] = useState(false);
 
   const modes = useMemo(
     () => [
@@ -134,6 +136,10 @@ export function Wallpaper({ onBack }: { onBack: () => void }) {
           </a>
         </p>
       )}
+      <button className="btn" style={{ flex: 'none' }} onClick={() => setGuide(true)}>
+        {strings.wallpaperGuide.open}
+      </button>
+      {guide && <WallpaperGuideSheet onClose={() => setGuide(false)} />}
     </Screen>
   );
 }
